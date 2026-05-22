@@ -1,77 +1,567 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🎵 Local Music Launcher</title>
-    <style>
-        body {
-            background: #0b0f1c;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            font-family: monospace;
-        }
-        .container {
-            background: rgba(25,30,45,0.9);
-            padding: 40px;
-            border-radius: 24px;
-            text-align: center;
-            max-width: 500px;
-        }
-        button {
-            background: #8b5cf6;
-            border: none;
-            padding: 14px 28px;
-            margin: 10px;
-            border-radius: 12px;
-            color: white;
-            font-size: 1rem;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-        button:hover {
-            background: #a78bfa;
-            transform: scale(1.02);
-        }
-        a {
-            color: #c084fc;
-            text-decoration: none;
-            display: inline-block;
-            margin: 10px;
-        }
-        h1 {
-            color: white;
-            margin-bottom: 20px;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>Wuys — Personal Music</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+/* ========== GIỮ NGUYÊN STYLE CỦA BẠN ========== */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --purple:      #c8a8ff;
+  --purple-dim:  rgba(200,168,255,0.12);
+  --purple-glow: rgba(200,168,255,0.35);
+  --gold:        #e8c97a;
+  --white:       #f4f1ff;
+  --muted:       rgba(244,241,255,0.5);
+  --card:        rgba(8,5,20,0.68);
+  --border:      rgba(200,168,255,0.16);
+  --font-serif:  'Cormorant Garamond', Georgia, serif;
+  --font-sans:   'Outfit', sans-serif;
+  --radius:      22px;
+  --ease:        cubic-bezier(.4,0,.2,1);
+}
+
+html, body { height:100%; overflow:hidden; font-family:var(--font-sans); background:#04030d; }
+
+#video-background {
+  position:fixed; inset:0; width:100%; height:100%;
+  object-fit:cover; z-index:-2;
+  filter:brightness(.52) saturate(1.3);
+}
+body::after {
+  content:''; position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='.035'/%3E%3C/svg%3E");
+  opacity:.45;
+}
+
+.layer {
+  position:fixed; inset:0;
+  display:flex; flex-direction:column;
+  justify-content:center; align-items:center;
+  text-align:center;
+  transition:opacity .9s var(--ease);
+  z-index:10;
+}
+
+#layer1 {
+  cursor:pointer;
+  background:radial-gradient(ellipse at 50% 55%, rgba(28,8,65,.6) 0%, rgba(4,3,13,.9) 68%);
+  backdrop-filter:blur(10px);
+  gap:22px;
+}
+
+.splash-eyebrow {
+  font-size:clamp(.65em,2vw,.8em); font-weight:500;
+  letter-spacing:.28em; text-transform:uppercase;
+  color:var(--purple);
+  opacity:0; animation:fadeUp .8s .2s var(--ease) forwards;
+}
+.splash-name {
+  font-family:var(--font-serif);
+  font-size:clamp(3.8em,15vw,9em);
+  font-weight:300; line-height:.9; letter-spacing:-.02em;
+  color:var(--white);
+  opacity:0; transform:translateY(22px);
+  animation:fadeUp 1s .4s var(--ease) forwards;
+}
+.splash-name em { font-style:italic; color:var(--purple); }
+.splash-line {
+  width:1px; height:52px;
+  background:linear-gradient(to bottom, var(--purple-glow), transparent);
+  opacity:0; animation:fadeIn .8s 1s var(--ease) forwards;
+}
+#click-anywhere {
+  font-size:clamp(.68em,2.4vw,.8em); font-weight:400;
+  letter-spacing:.18em; text-transform:uppercase; color:var(--muted);
+  opacity:0; animation:breathe 3s 1.3s infinite, fadeIn .6s 1.2s var(--ease) forwards;
+}
+
+@keyframes fadeUp  { to { opacity:1; transform:translateY(0); } }
+@keyframes fadeIn  { to { opacity:1; } }
+@keyframes breathe { 0%,100%{opacity:.4} 50%{opacity:.95} }
+
+/* LOGIN OVERLAY */
+.login-overlay {
+  position:fixed; inset:0;
+  background:rgba(8,12,24,0.96);
+  backdrop-filter:blur(12px);
+  z-index:1000;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+.login-card {
+  background:rgba(25,30,45,0.95);
+  border-radius:2rem;
+  padding:2rem;
+  width:90%;
+  max-width:400px;
+  text-align:center;
+  border:1px solid var(--border);
+}
+.login-card h2 { color:white; margin-bottom:0.5rem; }
+.login-card p { color:var(--muted); margin-bottom:1.8rem; }
+.input-group { margin-bottom:1.2rem; text-align:left; }
+.input-group label { color:var(--purple); font-size:0.8rem; display:block; margin-bottom:6px; }
+.input-group input {
+  width:100%;
+  background:rgba(0,0,0,0.4);
+  border:1px solid #334155;
+  padding:12px 16px;
+  border-radius:60px;
+  color:white;
+  font-size:1rem;
+}
+.login-btn {
+  background:linear-gradient(100deg, #8b5cf6, #c084fc);
+  border:none;
+  width:100%;
+  padding:12px;
+  border-radius:60px;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+.error-msg { color:#ff9e8f; font-size:0.8rem; margin-top:12px; }
+
+#layer2 {
+  opacity:0; pointer-events:none;
+  justify-content:flex-start; align-items:center;
+  padding:clamp(10px,3vw,20px);
+  padding-top:clamp(58px,10vh,95px);
+  overflow-y:auto; background:none;
+}
+
+#hamburger-btn {
+  position:absolute; top:14px; left:14px;
+  width:38px; height:38px;
+  background:var(--purple-dim); border:1px solid var(--border);
+  border-radius:10px; color:var(--white);
+  cursor:pointer; z-index:200;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:4px;
+}
+#hamburger-btn span {
+  display:block; width:16px; height:1.5px;
+  background:var(--white); border-radius:2px;
+}
+
+#sidebar {
+  position:absolute; top:60px; left:14px;
+  background:rgba(6,4,16,.94); backdrop-filter:blur(24px);
+  border:1px solid var(--border); border-radius:16px;
+  z-index:199; display:flex; flex-direction:column;
+  padding:6px; min-width:180px;
+  opacity:0; pointer-events:none;
+  transform:translateY(-8px) scale(.97);
+  transition:opacity .25s, transform .25s;
+}
+#sidebar.active { opacity:1; pointer-events:auto; transform:translateY(0) scale(1); }
+#sidebar button {
+  background:none; border:none; color:rgba(244,241,255,.65);
+  padding:10px 14px; text-align:left; cursor:pointer;
+  border-radius:10px;
+}
+#sidebar button:hover { background:var(--purple-dim); color:var(--white); }
+
+#profile-card {
+  background:var(--card);
+  backdrop-filter:blur(32px) saturate(1.8);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:clamp(28px,5vw,52px);
+  max-width:min(415px,95vw); width:100%;
+  box-shadow:0 32px 80px rgba(0,0,0,.6);
+  color:var(--white); position:relative;
+}
+
+.page-content { display:none; width:100%; flex-direction:column; align-items:center; text-align:center; }
+.page-content.active-page { display:flex; animation:pageIn .4s var(--ease) both; }
+@keyframes pageIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+.avatar-wrapper { position:relative; margin-bottom:20px; display:inline-block; }
+#avatar-container {
+  border-radius:50%; overflow:hidden;
+  width:clamp(82px,19vw,112px); height:clamp(82px,19vw,112px);
+  border:2px solid var(--border);
+}
+#avatar { width:100%; height:100%; object-fit:cover; }
+
+.status-dot {
+  position:absolute; bottom:4px; right:4px;
+  width:14px; height:14px;
+  background:#4ade80; border-radius:50%;
+  border:2.5px solid #0a0614;
+}
+
+#welcome-title {
+  font-family:var(--font-serif);
+  font-size:clamp(2em,8.5vw,3.1em);
+  font-weight:300;
+  color:var(--white);
+}
+#welcome-title em { font-style:italic; color:var(--purple); }
+
+#social-links {
+  display:flex; gap:12px; margin-top:20px;
+  flex-wrap:wrap; justify-content:center;
+}
+#social-links a {
+  width:clamp(42px,10.5vw,50px); height:clamp(42px,10.5vw,50px);
+  border-radius:14px;
+  background:rgba(255,255,255,.055);
+  border:1px solid var(--border);
+  display:flex; align-items:center; justify-content:center;
+  transition:transform .3s;
+  text-decoration:none;
+}
+#social-links a:hover { transform:translateY(-5px) scale(1.07); border-color:var(--purple); }
+#social-links a img { width:55%; height:55%; filter:brightness(0) invert(1); }
+
+#music-footer {
+  position:fixed; bottom:30px; left:50%;
+  transform:translateX(-50%) translateY(12px);
+  width:min(95%,560px);
+  padding:12px 16px;
+  background:rgba(6,4,18,.84);
+  backdrop-filter:blur(28px);
+  border:1px solid var(--border);
+  border-radius:16px;
+  display:flex; justify-content:space-between; align-items:center;
+  z-index:50; gap:10px;
+  opacity:0; pointer-events:none;
+  transition:opacity .6s var(--ease);
+}
+#music-footer.active { opacity:1; pointer-events:auto; transform:translateX(-50%) translateY(0); }
+#music-footer::before {
+  content:''; position:absolute; bottom:-1px; left:0; height:2px;
+  background:linear-gradient(90deg, var(--purple), rgba(200,168,255,.15));
+  width:var(--prog, 0%); transition:width .3s linear;
+}
+
+#track-info { display:flex; align-items:center; flex:1; gap:10px; }
+#album-art {
+  width:44px; height:44px;
+  background:#111 url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23c8a8ff"%3E%3Cpath d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/%3E%3C/svg%3E') center/60% no-repeat;
+  border-radius:9px;
+  flex-shrink:0;
+}
+#track-name { font-size:0.85em; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:180px; }
+#progress-time { font-size:0.7em; color:var(--muted); }
+
+#controls { display:flex; gap:5px; }
+#controls button {
+  background:none; border:none; color:var(--muted);
+  cursor:pointer; padding:6px 10px; border-radius:8px;
+  font-size:1.1em;
+}
+#controls button:hover { color:var(--white); background:var(--purple-dim); }
+#play-pause-btn {
+  background:var(--purple-dim) !important;
+  color:var(--purple) !important;
+  border-radius:50%; width:36px; height:36px; padding:0;
+}
+.loop-active { color:var(--purple) !important; }
+
+#copyright {
+  position:fixed; bottom:8px; inset-inline:0;
+  text-align:center; font-size:0.7em;
+  color:rgba(244,241,255,.22);
+  z-index:100;
+}
+
+@media (max-width:480px) {
+  #music-footer { flex-direction:column; padding:10px; bottom:20px; }
+  #track-info { width:100%; justify-content:center; }
+  #controls { width:100%; justify-content:center; }
+  #track-name { max-width:200px; }
+}
+</style>
 </head>
 <body>
-    <div class="container">
-        <h1>🎵 Local Music Player</h1>
-        <p style="color: #99a2c2;">Chọn cách mở trình nghe nhạc:</p>
-        
-        <button onclick="window.location.href='index.php'">
-            🚀 Mở Player trực tiếp
-        </button>
-        
-        <button onclick="window.open('index.php', '_blank', 'width=1200,height=800')">
-            📌 Mở cửa sổ mới
-        </button>
-        
-        <div style="margin-top: 20px;">
-            <a href="index.php" target="_blank">➡️ Hoặc bấm vào đây để mở index.php</a>
-        </div>
-        
-        <hr style="margin: 20px 0; border-color: #334155;">
-        
-        <details style="color: #7e8aae; text-align: left; font-size: 0.85rem;">
-            <summary>🔐 Thông tin đăng nhập</summary>
-            <p style="margin-top: 10px;">Tài khoản: <strong>admin</strong> hoặc <strong>Wuys</strong></p>
-            <p>Mật khẩu: <strong>Wuyscute123</strong></p>
-            <p style="margin-top: 10px;">📁 Thư mục nhạc: <strong>/music</strong></p>
-        </details>
+
+<video autoplay muted loop playsinline id="video-background">
+  <source src="background.mp4" type="video/mp4">
+</video>
+
+<!-- LOGIN OVERLAY -->
+<div id="loginOverlay" class="login-overlay">
+  <div class="login-card">
+    <h2>🎧 Wuys Music</h2>
+    <p>Đăng nhập để nghe nhạc từ thư mục /music</p>
+    <div class="input-group">
+      <label>Tài khoản</label>
+      <input type="text" id="loginUsername" placeholder="admin / Wuys">
     </div>
+    <div class="input-group">
+      <label>Mật khẩu</label>
+      <input type="password" id="loginPassword" placeholder="••••••">
+    </div>
+    <button class="login-btn" id="doLoginBtn">🎵 Đăng nhập</button>
+    <div id="loginError" class="error-msg"></div>
+  </div>
+</div>
+
+<!-- SPLASH SCREEN -->
+<div class="layer" id="layer1" onclick="showLayer2()">
+  <p class="splash-eyebrow">welcome to my space</p>
+  <h1 class="splash-name">Wu<em>ys</em></h1>
+  <div class="splash-line"></div>
+  <p id="click-anywhere">✨ loading...</p>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="layer" id="layer2">
+  <button id="hamburger-btn" onclick="toggleSidebar()"><span></span><span></span><span></span></button>
+  <nav id="sidebar">
+    <button onclick="showView('main')">✦ Profile</button>
+    <button onclick="showView('music')">🎵 Music Library</button>
+  </nav>
+
+  <div id="profile-card">
+    <div id="visitor-count"><span id="visitor-count-number">0</span> visitors</div>
+
+    <!-- MAIN VIEW -->
+    <div id="main-view" class="page-content active-page">
+      <div class="avatar-wrapper">
+        <div id="avatar-container"><img id="avatar" src="avatar.jpg" alt="Wuys"></div>
+        <div class="status-dot"></div>
+      </div>
+      <h1 id="welcome-title">Welcome, <em>world.</em></h1>
+      <p id="intro-text">Hi — I'm Wuys. This is my little corner.</p>
+      <div id="social-links">
+        <a href="https://www.facebook.com/bbinaty.2007" target="_blank"><img src="/logo/facebook.png" alt="FB"><span class="tip">FB</span></a>
+        <a href="https://www.tiktok.com/@huyden_" target="_blank"><img src="/logo/tiktok.png" alt="TT"></a>
+        <a href="https://www.roblox.com/users/8786162226/profile" target="_blank"><img src="/logo/roblox.png" alt="Roblox"></a>
+      </div>
+    </div>
+
+    <!-- MUSIC VIEW -->
+    <div id="music-view" class="page-content">
+      <h2 style="font-family:var(--font-serif); font-size:1.6em; margin-bottom:15px;">🎵 Library</h2>
+      <div id="album-list" style="width:100%; max-height:300px; overflow-y:auto; margin-bottom:15px;"></div>
+      <div id="track-list" style="width:100%; max-height:300px; overflow-y:auto;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MUSIC PLAYER -->
+<div id="music-footer">
+  <audio id="audio-element"></audio>
+  <div id="track-info">
+    <div id="album-art"></div>
+    <div class="track-text">
+      <div id="track-name">Chưa chọn bài</div>
+      <div id="progress-time">0:00 / 0:00</div>
+    </div>
+  </div>
+  <div id="controls">
+    <button onclick="player.toggleLoop()" id="loop-btn">↻</button>
+    <button onclick="player.prev()">⏮</button>
+    <button onclick="player.togglePlayPause()" id="play-pause-btn">▶</button>
+    <button onclick="player.next()">⏭</button>
+  </div>
+</div>
+
+<footer id="copyright">© 2025 Wuys</footer>
+
+<script>
+// ========== LOGIN ==========
+let isLoggedIn = false;
+
+function doLogin(username, password) {
+  if ((username === "admin" || username === "Wuys") && password === "Wuyscute123") {
+    isLoggedIn = true;
+    document.getElementById('loginOverlay').style.display = 'none';
+    document.getElementById('layer2').style.opacity = '1';
+    document.getElementById('layer2').style.pointerEvents = 'auto';
+    document.getElementById('music-footer').classList.add('active');
+    loadMusicFromServer();
+    return true;
+  } else {
+    document.getElementById('loginError').innerText = '❌ Sai tài khoản hoặc mật khẩu';
+    return false;
+  }
+}
+
+// ========== LOAD MUSIC FROM /music FOLDER ==========
+let musicData = { albums: [], singles: [] };
+let allTracks = [];
+let currentTrackList = [];
+let currentTrackIndex = 0;
+
+async function loadMusicFromServer() {
+  // Thử fetch từ API backend (nếu có index.js chạy)
+  // Hoặc dùng file music.json cho GitHub Pages
+  try {
+    const response = await fetch('/api/music');
+    if (response.ok) {
+      musicData = await response.json();
+    } else {
+      throw new Error('API not available');
+    }
+  } catch(e) {
+    // Fallback: đọc file music.json
+    try {
+      const fallbackRes = await fetch('music.json');
+      if (fallbackRes.ok) {
+        musicData = await fallbackRes.json();
+      } else {
+        // Dữ liệu mẫu nếu không có file nào
+        musicData = {
+          albums: [],
+          singles: [
+            { title: "Nếu Em Còn Tồn Tại", url: "music/song1.mp3" },
+            { title: "Tối — Dkayz & Brian", url: "music/song2.mp3" },
+            { title: "Đầu Đường Xó Chợ", url: "music/song3.mp3" }
+          ]
+        };
+      }
+    } catch(err) {
+      console.log("No music.json, using default");
+    }
+  }
+  
+  // Xây dựng danh sách bài hát
+  allTracks = [];
+  if (musicData.albums) {
+    for (let alb of musicData.albums) {
+      for (let track of alb.tracks) {
+        allTracks.push({ ...track, album: alb.name });
+      }
+    }
+  }
+  if (musicData.singles) {
+    for (let single of musicData.singles) {
+      allTracks.push({ ...single, album: "Bài đơn" });
+    }
+  }
+  
+  currentTrackList = allTracks;
+  renderMusicLibrary();
+  if (allTracks.length) player.loadTrack(0);
+}
+
+function renderMusicLibrary() {
+  const albumDiv = document.getElementById('album-list');
+  const trackDiv = document.getElementById('track-list');
+  
+  if (musicData.albums && musicData.albums.length) {
+    albumDiv.innerHTML = '<h3 style="font-size:0.9em; color:var(--purple); margin-bottom:10px;">📀 Albums</h3>' + 
+      musicData.albums.map(alb => `<div style="padding:8px; background:var(--purple-dim); border-radius:12px; margin-bottom:8px;">
+        <strong>${alb.name}</strong><br><span style="font-size:0.7em;">${alb.tracks.length} bài</span>
+      </div>`).join('');
+  }
+  
+  trackDiv.innerHTML = '<h3 style="font-size:0.9em; color:var(--purple); margin-bottom:10px;">🎵 Tất cả bài hát</h3>' +
+    allTracks.map((t, i) => `<div onclick="player.loadTrack(${i})" style="padding:8px; border-bottom:1px solid var(--border); cursor:pointer; font-size:0.8em;">🎶 ${t.title}</div>`).join('');
+}
+
+// ========== MUSIC PLAYER ==========
+const player = {
+  audio: null,
+  currentIndex: 0,
+  isPlaying: false,
+  
+  init() {
+    this.audio = document.getElementById('audio-element');
+    this.audio.addEventListener('timeupdate', () => this.updateProgress());
+    this.audio.addEventListener('ended', () => this.next());
+  },
+  
+  loadTrack(index) {
+    if (!allTracks.length) return;
+    this.currentIndex = (index + allTracks.length) % allTracks.length;
+    const track = allTracks[this.currentIndex];
+    this.audio.src = track.url;
+    this.audio.load();
+    document.getElementById('track-name').innerText = track.title;
+    this.audio.play().then(() => {
+      this.isPlaying = true;
+      document.getElementById('play-pause-btn').innerText = '⏸';
+    }).catch(e => console.log(e));
+  },
+  
+  togglePlayPause() {
+    if (this.audio.paused) {
+      this.audio.play();
+      this.isPlaying = true;
+      document.getElementById('play-pause-btn').innerText = '⏸';
+    } else {
+      this.audio.pause();
+      this.isPlaying = false;
+      document.getElementById('play-pause-btn').innerText = '▶';
+    }
+  },
+  
+  next() { this.loadTrack(this.currentIndex + 1); },
+  prev() { this.loadTrack(this.currentIndex - 1); },
+  toggleLoop() { this.audio.loop = !this.audio.loop; document.getElementById('loop-btn').classList.toggle('loop-active', this.audio.loop); },
+  
+  updateProgress() {
+    if (this.audio.duration) {
+      const percent = (this.audio.currentTime / this.audio.duration) * 100;
+      document.getElementById('music-footer').style.setProperty('--prog', percent + '%');
+      document.getElementById('progress-time').innerText = `${this.formatTime(this.audio.currentTime)} / ${this.formatTime(this.audio.duration)}`;
+    }
+  },
+  
+  formatTime(sec) {
+    if (isNaN(sec)) return '0:00';
+    const mins = Math.floor(sec / 60);
+    const remain = Math.floor(sec % 60);
+    return `${mins}:${remain < 10 ? '0' + remain : remain}`;
+  }
+};
+
+// ========== UI HELPERS ==========
+function showLayer2() {
+  document.getElementById('layer1').style.opacity = '0';
+  document.getElementById('layer1').style.pointerEvents = 'none';
+  // Login sẽ hiển thị trước, không vào thẳng layer2
+}
+
+function showView(name) {
+  document.getElementById('sidebar').classList.remove('active');
+  document.querySelectorAll('.page-content').forEach(v => v.classList.remove('active-page'));
+  document.getElementById(name + '-view').classList.add('active-page');
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('active');
+}
+
+// ========== INIT ==========
+document.getElementById('doLoginBtn').onclick = () => {
+  const user = document.getElementById('loginUsername').value.trim();
+  const pass = document.getElementById('loginPassword').value;
+  doLogin(user, pass);
+};
+
+document.getElementById('loginPassword').onkeypress = (e) => {
+  if (e.key === 'Enter') document.getElementById('doLoginBtn').click();
+};
+
+// Visitor counter
+const vc = parseInt(localStorage.getItem('wuys_vc') || '0') + 1;
+localStorage.setItem('wuys_vc', vc);
+document.getElementById('visitor-count-number').innerText = vc;
+
+player.init();
+
+// Đóng sidebar khi click ra ngoài
+document.addEventListener('click', (e) => {
+  const sb = document.getElementById('sidebar');
+  const hb = document.getElementById('hamburger-btn');
+  if (sb.classList.contains('active') && !sb.contains(e.target) && !hb.contains(e.target))
+    sb.classList.remove('active');
+});
+</script>
 </body>
 </html>
