@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎵 Local Music Launcher</title>
+    <style>
+        body {
+            background: #0b0f1c;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: monospace;
+        }
+        .container {
+            background: rgba(25,30,45,0.9);
+            padding: 40px;
+            border-radius: 24px;
+            text-align: center;
+            max-width: 500px;
+        }
+        button {
+            background: #8b5cf6;
+            border: none;
+            padding: 14px 28px;
+            margin: 10px;
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        button:hover {
+            background: #a78bfa;
+            transform: scale(1.02);
+        }
+        a {
+            color: #c084fc;
+            text-decoration: none;
+            display: inline-block;
+            margin: 10px;
+        }
+        h1 {
+            color: white;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎵 Local Music Player</h1>
+        <p style="color: #99a2c2;">Chọn cách mở trình nghe nhạc:</p>
+        
+        <button onclick="window.location.href='index.php'">
+            🚀 Mở Player trực tiếp
+        </button>
+        
+        <button onclick="window.open('index.php', '_blank', 'width=1200,height=800')">
+            📌 Mở cửa sổ mới
+        </button>
+        
+        <div style="margin-top: 20px;">
+            <a href="index.php" target="_blank">➡️ Hoặc bấm vào đây để mở index.php</a>
+        </div>
+        
+        <hr style="margin: 20px 0; border-color: #334155;">
+        
+        <details style="color: #7e8aae; text-align: left; font-size: 0.85rem;">
+            <summary>🔐 Thông tin đăng nhập</summary>
+            <p style="margin-top: 10px;">Tài khoản: <strong>admin</strong> hoặc <strong>Wuys</strong></p>
+            <p>Mật khẩu: <strong>Wuyscute123</strong></p>
+            <p style="margin-top: 10px;">📁 Thư mục nhạc: <strong>/music</strong></p>
+        </details>
+    </div>
+</body>
+</html>
